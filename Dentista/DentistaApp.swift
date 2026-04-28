@@ -9,6 +9,10 @@ import SwiftUI
 
 @main
 struct DentistaApp: App {
+    init() {
+        FirebaseBootstrap.configureIfPossible()
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()

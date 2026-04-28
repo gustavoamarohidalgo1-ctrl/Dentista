@@ -1,0 +1,52 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    function ownsAppointment() {
+      return signedIn() && resource.data.patientID == request.auth.uid;
+    }
+
+    function createsOwnAppointment() {
+      return signedIn() && request.resource.data.patientID == request.auth.uid;
+    }
+
+    function ownsPatientDocument() {
+      return signedIn() && resource.data.patientID == request.auth.uid;
+    }
+
+    function createsOwnPatientDocument() {
+      return signedIn() && request.resource.data.patientID == request.auth.uid;
+    }
+
+    match /appointments/{appointmentID} {
+      allow read: if isAdmin() || ownsAppointment();
+      allow create: if isAdmin() || createsOwnAppointment();
+      allow update: if isAdmin() || ownsAppointment();
+      allow delete: if isAdmin() || ownsAppointment();
+    }
+
+    match /blockedTimes/{blockedTimeID} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /clinicalRecords/{patientID} {
+      allow read: if isAdmin() || ownsPatientDocument();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /messages/{messageID} {
+      allow read: if isAdmin() || ownsPatientDocument();
+      allow create: if isAdmin() || createsOwnPatientDocument();
+      allow update, delete: if isAdmin();
+    }
+  }
+}

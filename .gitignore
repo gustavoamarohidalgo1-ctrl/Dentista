@@ -1,0 +1,5 @@
+.DS_Store
+DerivedData/
+*.xcuserstate
+Dentista.xcodeproj/xcuserdata/
+GoogleService-Info.plist
